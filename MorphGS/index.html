@@ -122,6 +122,7 @@
       width: 100%;
       border-radius: 12px;
       box-shadow: 0 7px 18px rgba(15, 23, 42, 0.075);
+      cursor: pointer;
     }
 
     .teaser-caption {
@@ -145,6 +146,39 @@
     .content p {
       font-size: 0.9rem;
       line-height: 1.6;
+    }
+
+    .highlights-row {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      margin: 1.1rem auto 0.4rem;
+      max-width: 760px;
+    }
+
+    .highlight-chip {
+      flex: 1 1 200px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      text-align: center;
+    }
+
+    .highlight-chip strong {
+      display: block;
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 0.86rem;
+      color: #111827;
+      margin-bottom: 0.15rem;
+    }
+
+    .highlight-chip span {
+      font-size: 0.78rem;
+      color: #6b7280;
+      line-height: 1.4;
     }
 
     .pipeline-card {
@@ -517,7 +551,7 @@
             <span class="author-block">Jumin Lee,</span>
             <span class="author-block">Sebin Lee,</span>
             <span class="author-block">Minhyuk Sung,</span>
-            <span class="author-block">and Sung-Eui Yoon<sup>†</sup></span>
+            <span class="author-block">and Sung-Eui Yoon<sup>&dagger;</sup></span>
           </div>
 
           <div class="publication-authors">
@@ -526,7 +560,7 @@
 
           <div class="is-size-7 has-text-centered" style="margin-top: 0.35rem;">
             <sup>*</sup>Equal contribution.&nbsp;&nbsp;
-            <sup>†</sup>Corresponding author.
+            <sup>&dagger;</sup>Corresponding author.
           </div>
 
           <div class="publication-links">
@@ -558,11 +592,33 @@
           </div>
 
           <div class="teaser">
-            <img src="./static/images/teaser.png" alt="MorphGS teaser image">
+            <video src="./static/videos/thumbnail.mp4"
+                   autoplay muted loop playsinline
+                   onmouseenter="this.controls=true"
+                   onmouseleave="this.controls=false"></video>
             <p class="teaser-caption">
-              MorphGS directly optimizes target morphology and pose parameters to reproduce the observed motion without explicit source 3D reconstruction or category-specific parametric templates.
+              Given a monocular video and a rigged 3D target character, MorphGS directly optimizes
+              target morphology and pose parameters to reproduce the observed motion &mdash;
+              without explicit source 3D reconstruction or category-specific parametric templates.
             </p>
           </div>
+
+          <!-- TL;DR highlight chips: aligned with the three checkmarks of the thumbnail video -->
+          <div class="highlights-row">
+            <div class="highlight-chip">
+              <strong>Template-free</strong>
+              <span>No SMPL, SMAL, or other parametric templates</span>
+            </div>
+            <div class="highlight-chip">
+              <strong>Category-agnostic</strong>
+              <span>Humanoids, quadrupeds, and beyond (birds, whales, robots)</span>
+            </div>
+            <div class="highlight-chip">
+              <strong>Per-scene optimization</strong>
+              <span>No large-scale training or 3D motion supervision</span>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -574,9 +630,24 @@
     <h2 class="title section-title has-text-centered">Abstract</h2>
     <div class="content has-text-justified">
       <p>
-        Transferring articulated motion from monocular videos to rigged 3D characters is challenging due to pose ambiguity in 2D observations and morphological differences between source and target. Existing approaches often follow a reconstruct-then-retarget paradigm, tying transfer quality to intermediate 3D reconstruction and limiting applicability to categories with parametric templates.
-        We propose <strong>MorphGS</strong>, a framework that formulates motion retargeting as a target-driven analysis-by-synthesis problem, directly optimizing target morphology and pose through image-space supervision.
-        A rig-coupled morphology parameterization factorizes character identity from time-varying joint rotations, while dense 2D-3D correspondences and synthesized views provide complementary structural and multi-view guidance. Experiments on synthetic benchmarks and real-world videos show consistent improvements over baselines.
+        Transferring articulated motion from monocular videos to rigged 3D characters is challenging
+        due to <strong>pose ambiguity</strong> in 2D observations and <strong>morphological differences</strong>
+        between source and target. Existing approaches follow a <em>reconstruct-then-retarget</em> paradigm,
+        tying transfer quality to intermediate 3D reconstruction and limiting applicability to
+        categories with parametric templates, such as humans and quadrupeds.
+      </p>
+      <p>
+        We propose <strong>MorphGS</strong>, a framework that formulates motion retargeting as a
+        <strong>target-driven analysis-by-synthesis</strong> problem: instead of reconstructing the source in 3D,
+        we directly optimize the target character's morphology and pose through image-space supervision
+        via differentiable Gaussian rendering. A <strong>rig-coupled morphology parameterization</strong>
+        factorizes time-invariant character identity from time-varying joint rotations, while
+        <strong>dense 2D&ndash;3D correspondences</strong> and <strong>synthesized views</strong> provide
+        complementary structural and multi-view guidance.
+      </p>
+      <p>
+        MorphGS requires no parametric templates, no motion priors, and no category-specific training,
+        and consistently outperforms baselines on synthetic benchmarks (Mixamo, DT4D) and real-world videos.
       </p>
     </div>
   </div>
@@ -594,25 +665,30 @@
 
     <div class="content has-text-justified">
       <p>
-        MorphGS formulates video-to-3D motion transfer as a
-        <strong>target-driven analysis-by-synthesis</strong> problem.
-        Instead of reconstructing the source subject in 3D and retargeting afterward,
-        MorphGS directly optimizes the target character's morphology and pose to reproduce
-        the motion observed in a monocular video.
+        Given a source video and a rigged target character, MorphGS represents the target as
+        <strong>morphology-adaptive articulated 3D Gaussians</strong>: primitives are initialized
+        from the mesh vertices and inherit skinning weights directly from the rig, while morphology
+        is controlled by three structured parameters &mdash; global scale, learnable bone lengths,
+        and skeleton-anchored rest-pose offsets. Because all shape changes are time-invariant and
+        coupled to the rig, they cannot silently absorb per-frame pose errors, mitigating the
+        <strong>shape&ndash;pose ambiguity</strong> of monocular optimization.
       </p>
 
       <p>
-        The target is represented with <strong>rig-coupled morphology parameters</strong>,
-        including global scale, bone lengths, and local rest-pose offsets, while a
-        time-conditioned pose network predicts per-frame joint rotations and root motion.
-        This factorization separates time-invariant character morphology from
-        time-varying articulated motion.
+        A time-conditioned pose network predicts per-frame joint rotations and root motion, which
+        pose the Gaussians via <strong>forward kinematics and linear blend skinning</strong>.
+        Differentiable rasterization closes the loop: image-space gradients flow back to both
+        morphology and pose, so the target itself deforms to explain the video.
+        Rendering losses are complemented by dense 2D&ndash;3D
+        correspondence keypoints (part-level anchoring) and synthesized views
+        (multi-view constraints under self-occlusion).
       </p>
 
       <p>
-        Optimization is guided by <strong>image-space supervision</strong>, including
-        rendering losses, dense 2D-3D correspondences, and synthesized-view guidance,
-        enabling motion transfer under source-target morphology gaps and monocular ambiguity.
+        A <strong>staged schedule</strong> first resolves global alignment, then bone lengths and
+        joint rotations, and finally all parameters jointly &mdash; about 5 minutes per scene on a
+        single RTX 4090. Once complete, only the recovered pose trajectory is applied back to the
+        target rig, <strong>preserving its original geometry</strong>.
       </p>
     </div>
   </div>
@@ -624,9 +700,11 @@
       <div class="column is-full">
         <h2 class="title section-title">Qualitative Results</h2>
         <p class="results-intro">
-          We present motion transfer comparisons across synthetic benchmarks (MIXAMO, DT4D) and real-world videos.
-          Our method consistently outperforms baselines in both synthetic and real-world videos,
-          spanning diverse categories which include humans, quadrupeds, and non-quadruped animals.
+          We present motion transfer comparisons on synthetic benchmarks (Mixamo, DT4D) and
+          real-world videos (DAVIS), spanning humanoids, quadrupeds, and non-quadruped animals.
+          MorphGS consistently outperforms reconstruct-then-retarget baselines in both geometric
+          accuracy (PMD) and perceptual motion fidelity (FVMD) across all benchmarks, while
+          preserving the target's original mesh structure.
         </p>
       </div>
     </div>
@@ -662,12 +740,12 @@
     </video>
   </div>
 </div>
+
 <script>
   const resultCategories = [
     {
       key: 'synth_human',
       title: 'Comparison on synthetic human videos (MIXAMO)',
-      // desc: 'We compare our method with state-of-the-art motion transfer methods on synthetic human videos from the MIXAMO dataset.',
       scenes: [
         { title: 'Hiphop', video: 'static/videos/m1_row.mp4' },
         { title: 'Header', video: 'static/videos/m2_row.mp4' },
@@ -677,7 +755,6 @@
     {
       key: 'dt4d',
       title: 'Comparison on synthetic animal videos (DT4D)',
-      // desc: 'Animal motion transfer from synthetic videos.',
       scenes: [
         { title: 'Walk', video: 'static/videos/d1_row.mp4' },
         { title: 'Drink', video: 'static/videos/d2_row.mp4' },
@@ -689,7 +766,6 @@
     {
       key: 'real',
       title: 'Comparison on real-world videos',
-      // desc: 'Motion transfer from real-world monocular human and animal videos.',
       scenes: [
         { title: 'Rollerblade', video: 'static/videos/h1_row.mp4' },
         { title: 'Snowboard', video: 'static/videos/h2_row.mp4' },
@@ -700,7 +776,6 @@
     {
       key: 'cross_category',
       title: 'Cross-category motion transfer',
-      // desc: 'A single rabbit source motion is retargeted onto morphologically diverse targets.',
       scenes: [
         { title: 'Rabbit Motion', video: 'static/videos/cross_row.mp4' }
       ]
