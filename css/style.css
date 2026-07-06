@@ -98,15 +98,13 @@ body::-webkit-scrollbar {
 }
 .flexbox {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 8px;
   height: fit-content;
 }
 .home-textarea {
-  min-width: 120;
-  width: 120; /* or whatever width you want. */
-  max-width: 120; /* or whatever width you want. */
-  display: inline-block;
+  flex: 1;
+  display: block;
 }
 
 .project-container {
@@ -239,4 +237,13 @@ a {
   font-size: 13px;
   color: #888;
   margin: 0;
+}
+a.pub-item {
+  display: flex;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+a.pub-item:hover {
+  background: #eef2ff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
