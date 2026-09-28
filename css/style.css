@@ -289,3 +289,48 @@ a.pub-item:hover {
     color: #1a4f9c;
   }
 }
+
+.pub-badges {
+  margin: 4px 0 0;   /* 위 venue 줄과의 간격만 조절 */
+}
+
+.pub-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 0.72em;
+  /* font-weight: 600; */
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.pub-badge + .pub-badge {
+  margin-left: 6px;   /* 배지가 여러 개일 때만 간격 */
+}
+
+.pub-badge.highlight {
+  background: #fdecec;
+  color: #c0392b;
+  border: 1px solid #f3c4c0;
+}
+
+.pub-badge.award {
+  background: #fff6e0;
+  color: #9a6b00;
+  border: 1px solid #f0d9a0;
+}
+
+.eq-mark {
+  font-size: 0.75em;
+  vertical-align: super;
+  line-height: 0;          /* 줄 높이가 밀리지 않게 */
+  margin-left: 1px;
+  font-style: normal;
+}
+
+.pub-note {
+  margin: 2px 0 0;
+  font-size: 0.8em;
+  color: #777;
+}
